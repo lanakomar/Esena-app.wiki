@@ -1,92 +1,49 @@
-![image](https://user-images.githubusercontent.com/92604480/170380282-6059fb81-079b-4cbc-94e0-252acd62ec26.png)
+## 1. New account creation, login, and guest/demo login
+* Users can sign-up, login, and log out
+* Demo Login
+* Users can't use _any_ features without signing up and logging in
+* Logged in users are directed to the home page
+* Logged out users are directed to the splash page
 
-# **`users`**
-| column name | data type | details |
-| ----------- | --------- | ------- |
-| id          | integer   | pk, not null |
-| firstName    | varchar(40)    | not null |
-| lastName    | varchar(40)    | not null |
-| occupation    | varchar(150)    | not null |
-| bio    | text    | not null |
-| email       | varchar (255)     | unique, not null |
-| hashedPassword    | varchar(255)  | not null |
+## 2. Projects
+* Users can browse all projects they’ve created and are a member of
+* Users can (CREATE), view (READ), (EDIT), and (DELETE) a project 
+  * Projects have the following attributes: 
+      * Name, Description, Timeline, Priority (low, medium high), Status (off track, at risk, on track), Team Assignment (select dropdown menu of teams current user is a member of), Public/Private
+* Projects progress (% completion) show on project overview and home page.
+* Users can mark a project as "completed", which then gets classified as “archived”
 
-`owned_projects = db.relationship("Project", back_populates="owner")` <br/>
-`teams = db.relationship("Team", back_populates="members")`
+## 3. Tasks
+* Users can (CREATE), view (READ), (EDIT), and (DELETE) a task to their project
+  * Tasks have the following attributes: 
+    * Name, Team Member Assignee, Priority (low, medium high), Status(off track, at risk, on track), Due Date, Content (description)
 
-# **`projects`**
-| column name | data type | details |
-| ----------- | --------- | ------- |
-| id          | integer   | pk, not null |
-| name    | varchar(255)    | not null |
-| description    | text    | not null |
-| startDate    | date    | not null |
-| endDate    | date    | not null |
-| isArchived     | boolean     | not null |
-| isPublic    | boolean  | not null |
-| statusId    | integer  | not null |
-| priorityId    | integer  | not null |
-| ownerId  | integer  | not null |
+## 4. Teams 
+* Users can (CREATE) and view (READ) teams/team members of their own project or any public project
+* User that created the Team (team owner) can (EDIT) and (DELETE) team members by email address
+* Teams are created through the project creation. Users can add as many team members as they wish through first and last name
+* Users can view teams by navigating to the project overview and viewing the team members assigned to the project
 
-`priority = db.relationship("Priority", back_populates="projects")` <br/>
-`owner = db.relationship("User", back_populates="owned_projects")` <br/>
-`status = db.relationship("Status", back_populates="projects")` <br/>
-`tasks = db.relationship("Task, back_populates="project", cascade="all, delete-orphan")` <br/>
-`team = db.relationship("Team", back_populates="project", cascade="all, delete-orphan")` <br/>
+## 5. Profile for each user
+* Profile is auto-generated upon sign-up
+* Profiles contain the following attributes: 
+  * public/private tasks of that user
+  * name, email address, description/bio 
+* Users may (EDIT) their profile
+* Team members can see user’s public tasks on that profile
 
-# **`tasks`**
-| column name | data type | details |
-| ----------- | --------- | ------- |
-| id          | integer   | pk, not null |
-| name    | varchar(255)    | not null |
-| description    | text    | not null |
-| isCompleted    | boolean    | not null |
-| createDate    | date    | not null |
-| endDate     | date     | not null |
-| statusId    | integer  | not null |
-| priorityId    | integer | not null |
-| assigneeId    | integer  | not null |
-| assignerId  | integer  | not null |
+## 6. Production README
 
-`status = db.relationship("Status", back_populates="tasks")` <br/>
-`priority = db.relationship("Priority", back_populates="tasks")` <br/>
-`assigner = db.relationship("User", foreign_keys=[assigner_id])` <br/>
-`assignee = db.relationship("User", foreign_keys=[assignee_id])` <br/>
-`project = db.relationship("Project", back_populates="tasks")` <br/>
-`comments = db.relationship("Comment", back_populates="task", cascade="all, delete-orphan")` <br/>
+## 7. Hosting on Heroku
 
-# **`teams`**
-| column name | data type | details |
-| ----------- | --------- | ------- |
-| project_id   | integer   | pk, not null |
-| member_id    | integer  | pk, not null |
+## Bonus: 
 
-# **`priorities`**
-| column name | data type | details |
-| ----------- | --------- | ------- |
-| id   | integer   | pk, not null |
-| name   | varchar(20)  | unique, not null |
+### Calendar
+* Users can view the tasks they are assigned
+* Task bar lengths are shown on calendar from max(today, assigned date) to the due date
+* Task bars show the name of the task
 
-`projects = db.relationship("Project", back_populates="priority")` <br/>
-`tasks = db.relationship("Task", back_populates="priority")` <br/>
-
-# **`statuses`**
-| column name | data type | details |
-| ----------- | --------- | ------- |
-| id   | integer   | pk, not null |
-| name   | varchar(20)  | unique, not null |
-
-`tasks = db.relationship("Task", back_populates="status")` <br/>
-`projects = db.relationship("Project", back_populates="status")` <br/>
-
-# **`comments`**
-| column name | data type | details |
-| ----------- | --------- | ------- |
-| id          | integer   | pk, not null |
-| content    | integer    | not null |
-| create_date    | date    | not null |
-| task_id   | integer    | not null |
-| author_id   | integer    | not null |
-
-`task = db.relationship("Task", back_populates="comments")` <br/>
-`author = db.relationship("User")` <br/>
+### Comments on tasks
+* Users can post comments on a task
+* Users can edit/delete their own comments
+* Users can view comments on tasks 
